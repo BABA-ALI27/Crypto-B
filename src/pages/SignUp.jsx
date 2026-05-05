@@ -41,7 +41,7 @@ function AddressFailStep({ onRetry }) {
 }
 // Step 10: Verify Address
 import { useRef as useRef2 } from 'react';
-function VerifyAddressStep({ onNext, onFile }) {
+function VerifyAddressStep({ onFile }) {
 	const fileInputRef = useRef2(null);
 	return (
 		<div className="min-h-screen bg-[#0A0B0D] flex flex-col items-center justify-center px-4">
@@ -157,6 +157,7 @@ function AllSetStep({ onContinue }) {
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/common/Logo';
+import { registerUser } from '../api';
 
 /* ════════════════════════════════════════════════════
    Shared dark-page shell
@@ -369,93 +370,123 @@ const StepVerifyEmail = ({ email, onNext }) => {
 /* ════════════════════════════════════════════════════
    STEP 2 — Complete account setup (stepper)
    ════════════════════════════════════════════════════ */
-const StepAccountSetup = ({ onNext }) => {
+const StepAccountSetup = ({ name, setName, password, setPassword, onSubmit }) => {
 	const [agreed, setAgreed] = useState(true);
+	const [submitting, setSubmitting] = useState(false);
+	const [error, setError] = useState('');
+
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		setError('');
+
+		if (!name.trim() || !password.trim()) {
+			setError('Please provide your full name and create a password.');
+			return;
+		}
+
+		setSubmitting(true);
+		try {
+			await onSubmit();
+		} catch (err) {
+			setError(err?.message || 'Unable to create your account. Please try again.');
+		} finally {
+			setSubmitting(false);
+		}
+	};
 
 	return (
 		<Shell>
-			{/* Small avatar/icon cluster */}
-			<div className="relative w-14 h-14 mb-4">
-				<div className="w-8 h-8 rounded-full bg-[#F7931A] absolute top-0 left-1" />
-				<svg className="absolute bottom-0 left-0" width="28" height="28" viewBox="0 0 24 24" fill="#5B616E"><polygon points="12 2 2 22 22 22" /></svg>
-				<div className="w-5 h-5 rounded-full bg-[#0052FF] absolute bottom-0 right-2 border-2 border-[#0A0B0D]" />
-			</div>
+			<form onSubmit={handleSubmit}>
+				{/* Small avatar/icon cluster */}
+				<div className="relative w-14 h-14 mb-4">
+					<div className="w-8 h-8 rounded-full bg-[#F7931A] absolute top-0 left-1" />
+					<svg className="absolute bottom-0 left-0" width="28" height="28" viewBox="0 0 24 24" fill="#5B616E"><polygon points="12 2 2 22 22 22" /></svg>
+					<div className="w-5 h-5 rounded-full bg-[#0052FF] absolute bottom-0 right-2 border-2 border-[#0A0B0D]" />
+				</div>
 
-			<h1 className="text-[1.75rem] font-bold text-white mb-2">Complete account setup</h1>
-			<p className="text-[0.9375rem] text-[#8A919E] mb-8 leading-6">
-				<a href="#" className="text-[#0052FF] underline">Regulations</a> requires us to collect and verify your information
-			</p>
+				<h1 className="text-[1.75rem] font-bold text-white mb-2">Complete account setup</h1>
+				<p className="text-[0.9375rem] text-[#8A919E] mb-8 leading-6">
+					<a href="#" className="text-[#0052FF] underline">Regulations</a> requires us to collect and verify your information
+				</p>
 
-			{/* Stepper */}
-			<div className="flex flex-col gap-0 mb-8">
-				{/* Step 1 — done */}
-				<div className="flex gap-3">
-					<div className="flex flex-col items-center">
-						<div className="w-7 h-7 rounded-full bg-[#00A87A] flex items-center justify-center shrink-0">
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+				{/* Stepper */}
+				<div className="flex flex-col gap-0 mb-8">
+					{/* Step 1 — done */}
+					<div className="flex gap-3">
+						<div className="flex flex-col items-center">
+							<div className="w-7 h-7 rounded-full bg-[#00A87A] flex items-center justify-center shrink-0">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+							</div>
+							<div className="w-px h-10 bg-[#2C2F36]" />
 						</div>
-						<div className="w-px h-10 bg-[#2C2F36]" />
+						<div className="pb-6">
+							<p className="text-[0.9375rem] text-[#5B616E] font-semibold leading-5">Create your account</p>
+							<p className="text-[0.8125rem] text-[#5B616E] mt-0.5">Add a password and secure your account</p>
+							<p className="text-[0.8125rem] text-[#00A87A] font-medium mt-1">Complete</p>
+						</div>
 					</div>
-					<div className="pb-6">
-						<p className="text-[0.9375rem] text-[#5B616E] font-semibold leading-5">Create your account</p>
-						<p className="text-[0.8125rem] text-[#5B616E] mt-0.5">Add a password and secure your account</p>
-						<p className="text-[0.8125rem] text-[#00A87A] font-medium mt-1">Complete</p>
+
+					{/* Step 2 — active */}
+					<div className="flex gap-3">
+						<div className="flex flex-col items-center">
+							<div className="w-7 h-7 rounded-full border-2 border-[#0052FF] flex items-center justify-center shrink-0">
+								<span className="text-[0.75rem] font-bold text-[#0052FF]">2</span>
+							</div>
+							<div className="w-px h-10 bg-[#2C2F36]" />
+						</div>
+						<div className="pb-6">
+							<p className="text-[0.9375rem] text-white font-semibold leading-5">About you</p>
+							<p className="text-[0.8125rem] text-[#8A919E] mt-0.5">Add your personal information</p>
+							<p className="text-[0.8125rem] text-[#F7931A] font-medium mt-1 flex items-center gap-1">
+								<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+								Approx. 2 min
+							</p>
+						</div>
+					</div>
+
+					{/* Step 3 — pending */}
+					<div className="flex gap-3">
+						<div className="flex flex-col items-center">
+							<div className="w-7 h-7 rounded-full border border-[#2C2F36] flex items-center justify-center shrink-0">
+								<span className="text-[0.75rem] font-semibold text-[#5B616E]">3</span>
+							</div>
+						</div>
+						<div>
+							<p className="text-[0.9375rem] text-[#5B616E] font-semibold leading-5">Verify your identity</p>
+							<p className="text-[0.8125rem] text-[#5B616E] mt-0.5">Upload and verify your identity documents</p>
+							<p className="text-[0.8125rem] text-[#F7931A] font-medium mt-1 flex items-center gap-1">
+								<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+								Approx. 5 min
+							</p>
+						</div>
 					</div>
 				</div>
 
-				{/* Step 2 — active */}
-				<div className="flex gap-3">
-					<div className="flex flex-col items-center">
-						<div className="w-7 h-7 rounded-full border-2 border-[#0052FF] flex items-center justify-center shrink-0">
-							<span className="text-[0.75rem] font-bold text-[#0052FF]">2</span>
-						</div>
-						<div className="w-px h-10 bg-[#2C2F36]" />
-					</div>
-					<div className="pb-6">
-						<p className="text-[0.9375rem] text-white font-semibold leading-5">About you</p>
-						<p className="text-[0.8125rem] text-[#8A919E] mt-0.5">Add your personal information</p>
-						<p className="text-[0.8125rem] text-[#F7931A] font-medium mt-1 flex items-center gap-1">
-							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-							Approx. 2 min
-						</p>
-					</div>
+				<div className="grid gap-4 mb-6">
+					<DarkInput label="Full name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" />
+					<DarkInput label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Create password" />
 				</div>
 
-				{/* Step 3 — pending */}
-				<div className="flex gap-3">
-					<div className="flex flex-col items-center">
-						<div className="w-7 h-7 rounded-full border border-[#2C2F36] flex items-center justify-center shrink-0">
-							<span className="text-[0.75rem] font-semibold text-[#5B616E]">3</span>
-						</div>
-					</div>
-					<div>
-						<p className="text-[0.9375rem] text-[#5B616E] font-semibold leading-5">Verify your identity</p>
-						<p className="text-[0.8125rem] text-[#5B616E] mt-0.5">Upload and verify your identity documents</p>
-						<p className="text-[0.8125rem] text-[#F7931A] font-medium mt-1 flex items-center gap-1">
-							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-							Approx. 5 min
-						</p>
-					</div>
-				</div>
-			</div>
+				{error && <p className="text-sm text-red-400 mb-4">{error}</p>}
 
-			{/* Checkbox */}
-			<label className="flex items-start gap-3 mb-6 cursor-pointer">
-				<input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
-					className="mt-1 w-5 h-5 rounded border-[#2C2F36] bg-[#1E2025] accent-[#0052FF] cursor-pointer" />
-				<span className="text-[0.8125rem] text-[#8A919E] leading-5">
-					I certify that I am 18 years of age or older, I agree to the{' '}
-					<a href="#" className="underline text-white hover:text-[#0052FF]">User Agreement</a>.
-				</span>
-			</label>
+				{/* Checkbox */}
+				<label className="flex items-start gap-3 mb-6 cursor-pointer">
+					<input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
+						className="mt-1 w-5 h-5 rounded border-[#2C2F36] bg-[#1E2025] accent-[#0052FF] cursor-pointer" />
+					<span className="text-[0.8125rem] text-[#8A919E] leading-5">
+						I certify that I am 18 years of age or older, I agree to the{' '}
+						<a href="#" className="underline text-white hover:text-[#0052FF]">User Agreement</a>.
+					</span>
+				</label>
 
-			<button
-				className="w-full max-w-xs py-3 rounded-full font-semibold text-lg bg-[#0052FF] hover:bg-[#1a5cff] text-white transition"
-				onClick={onNext}
-				disabled={!agreed}
-			>
-				Submit
-			</button>
+				<button
+					type="submit"
+					className="w-full max-w-xs py-3 rounded-full font-semibold text-lg bg-[#0052FF] hover:bg-[#1a5cff] text-white transition disabled:opacity-60 disabled:cursor-not-allowed"
+					disabled={!agreed || submitting}
+				>
+					{submitting ? 'Creating account...' : 'Submit'}
+				</button>
+			</form>
 		</Shell>
 	);
 };
@@ -692,6 +723,8 @@ const StepVerifying = () => (
 const SignUp = () => {
 	const [step, setStep] = useState(0);
 	const [email, setEmail] = useState('');
+	const [name, setName] = useState('');
+	const [password, setPassword] = useState('');
 	const [citizenship, setCitizenship] = useState('GH');
 	const [residence, setResidence] = useState('GH');
 	const [birthCity, setBirthCity] = useState('');
@@ -701,10 +734,23 @@ const SignUp = () => {
 	const next = () => setStep((s) => s + 1);
 	const back = () => setStep((s) => Math.max(0, s - 1));
 
+	const handleRegister = async () => {
+		await registerUser({ name, email, password });
+		next();
+	};
+
 	switch (step) {
 		case 0: return <StepEmail email={email} setEmail={setEmail} onNext={next} />;
 		case 1: return <StepVerifyEmail email={email} onNext={next} />;
-		case 2: return <StepAccountSetup onNext={next} />;
+		case 2: return (
+			<StepAccountSetup
+				name={name}
+				setName={setName}
+				password={password}
+				setPassword={setPassword}
+				onSubmit={handleRegister}
+			/>
+		);
 		case 3: return <StepEmailOptIn onNext={next} />;
 		case 4: return <StepCountry citizenship={citizenship} setCitizenship={setCitizenship} residence={residence} setResidence={setResidence} onNext={next} />;
 		case 5: return <StepBirth city={birthCity} setCity={setBirthCity} country={birthCountry} setCountry={setBirthCountry} onNext={next} />;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../components/common/Logo';
+import { loginUser } from '../api';
 
 /* ── Icons ── */
 const PasskeyIcon = () => (
@@ -57,6 +58,8 @@ const SignIn = () => {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [showPassword, setShowPassword] = useState(false);
+	const [authError, setAuthError] = useState('');
+	const [loading, setLoading] = useState(false);
 	const navigate = useNavigate();
 
 	const handleEmailContinue = (e) => {
@@ -64,10 +67,19 @@ const SignIn = () => {
 		if (email.trim()) setStep('password');
 	};
 
-	const handlePasswordContinue = (e) => {
+	const handlePasswordContinue = async (e) => {
 		e.preventDefault();
-		// No backend — navigate to verify code page
-		navigate('/verify', { state: { email } });
+		setAuthError('');
+		setLoading(true);
+
+		try {
+			await loginUser({ email, password });
+			navigate('/explore');
+		} catch (error) {
+			setAuthError(error.message || 'Unable to sign in. Please try again.');
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	return (
@@ -176,6 +188,10 @@ const SignIn = () => {
 								</div>
 							</div>
 
+							{authError && (
+								<p className="text-sm text-red-400 mb-4">{authError}</p>
+							)}
+
 							{/* Forgot password */}
 							<div className="mb-6">
 								<Link
@@ -190,9 +206,10 @@ const SignIn = () => {
 							{/* Continue button */}
 							<button
 								type="submit"
-								className="w-full h-14 rounded-full bg-[#3B4DE0] hover:bg-[#2F3FC0] active:bg-[#2535A0] text-white font-semibold text-[0.9375rem] transition-colors"
+								disabled={loading}
+								className="w-full h-14 rounded-full bg-[#3B4DE0] hover:bg-[#2F3FC0] active:bg-[#2535A0] text-white font-semibold text-[0.9375rem] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
 							>
-								Continue
+								{loading ? 'Signing in…' : 'Continue'}
 							</button>
 						</form>
 					)}
