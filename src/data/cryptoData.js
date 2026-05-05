@@ -1,0 +1,42 @@
+export const cryptoData = [
+  {
+    id: 1,
+    name: 'Bitcoin',
+    symbol: 'BTC',
+    price: 43250.00,
+    change: 2.34,
+    icon: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
+  },
+  {
+    id: 2,
+    name: 'Ethereum',
+    symbol: 'ETH',
+    price: 2650.00,
+    change: -1.23,
+    icon: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
+  },
+  {
+    id: 3,
+    name: 'Binance Coin',
+    symbol: 'BNB',
+    price: 315.00,
+    change: 0.87,
+    icon: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',
+  },
+  {
+    id: 4,
+    name: 'Cardano',
+    symbol: 'ADA',
+    price: 0.45,
+    change: 3.21,
+    icon: 'https://assets.coingecko.com/coins/images/975/large/cardano.png',
+  },
+  {
+    id: 5,
+    name: 'Solana',
+    symbol: 'SOL',
+    price: 98.50,
+    change: -0.45,
+    icon: 'https://assets.coingecko.com/coins/images/4128/large/solana.png',
+  },
+];
